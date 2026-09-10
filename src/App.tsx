@@ -1,15 +1,23 @@
 import { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import LandingPage from './pages/LandingPage';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import LoginPage from './pages/LoginPage';
-import AdminDashboard from './pages/AdminDashboard';
 import AdminDepartments from './pages/AdminDepartments';
-import AdminExams from './pages/AdminExams';
-import UserAssessment from './pages/UserAssessment';
-import UserResult from './pages/UserResult';
-import UserLearning from './pages/UserLearning';
+import AdminTasksPage from './pages/AdminTasksPage';
+import AdminDashboard from './components/AdminDashboard';
+import AdminReports from './components/AdminReports';
+import AdminSchedule from './components/AdminSchedule';
+import UserDashboard from './components/UserDashboard';
+import EmployeeTasksPage from './pages/EmployeeTasksPage';
+import DepartmentDashboard from './pages/DepartmentDashboard';
+import DepartmentTasksPage from './pages/DepartmentTasksPage';
+import UserSchedule from './components/UserSchedule';
 import { User } from './types';
-import { clearAuth, getAuthToken, apiGetMe } from './api';
+import { clearAuth, getAuthToken, apiGetMe, apiEmployeeGetMe } from './api';
+import ForceChangePasswordModal from './components/ForceChangePasswordModal';
+
+// ── Layout wrapper cho Admin ──────────────────────────────────────────────
+import AdminLayout from './components/AdminLayout';
+import UserLayout from './components/UserLayout';
 
 export default function App() {
   const [user, setUser] = useState<User | null>(() => {
@@ -17,21 +25,22 @@ export default function App() {
     return saved ? JSON.parse(saved) : null;
   });
 
-  // Xác thực token khi app load
   useEffect(() => {
-    const token = getAuthToken();
-    if (token && !user) {
-      apiGetMe().then(result => {
+    const checkToken = async () => {
+      const token = getAuthToken();
+      if (token && !user) {
+        let result: any = await apiGetMe();
+        if (!result.ok || !result.data) result = await apiEmployeeGetMe();
         if (result.ok && result.data) {
           setUser(result.data);
           localStorage.setItem('user', JSON.stringify(result.data));
         } else {
-          // Token hết hạn hoặc không hợp lệ
           clearAuth();
           setUser(null);
         }
-      });
-    }
+      }
+    };
+    checkToken();
   }, []);
 
   const login = (userData: User) => {
@@ -47,39 +56,59 @@ export default function App() {
   return (
     <Router>
       <Routes>
-        <Route path="/" element={<LandingPage />} />
+        <Route path="/" element={<Navigate to="/login" replace />} />
         <Route path="/login" element={<LoginPage onLogin={login} />} />
-        
-        {/* Admin Routes */}
-        <Route 
-          path="/admin/*" 
+
+        {/* ── Admin Routes ───────────────────────────────────────────────── */}
+        <Route
+          path="/admin/*"
           element={
             user?.role === 'admin' ? (
-              <Routes>
-                <Route path="dashboard" element={<AdminDashboard user={user} onLogout={logout} />} />
-                <Route path="departments" element={<AdminDepartments user={user} onLogout={logout} />} />
-                <Route path="exams" element={<AdminExams user={user} onLogout={logout} />} />
-                <Route path="*" element={<Navigate to="dashboard" />} />
-              </Routes>
+              <AdminLayout user={user} onLogout={logout}>
+                <Routes>
+                  <Route path="dashboard"   element={<AdminDashboard />} />
+                  <Route path="departments" element={<AdminDepartments user={user} onLogout={logout} />} />
+                  <Route path="tasks"       element={<AdminTasksPage />} />
+                  <Route path="schedules"   element={<AdminSchedule />} />
+                  <Route path="reports"     element={<AdminReports />} />
+                  <Route path="*"           element={<Navigate to="dashboard" />} />
+                </Routes>
+              </AdminLayout>
             ) : <Navigate to="/login" />
-          } 
+          }
         />
 
-        {/* User Routes */}
-        <Route 
-          path="/user/*" 
+        {/* ── Employee Routes ────────────────────────────────────────────── */}
+        <Route
+          path="/user/*"
           element={
             user?.role === 'employee' ? (
-              <Routes>
-                <Route path="assessment" element={<UserAssessment user={user} onLogout={logout} />} />
-                <Route path="result" element={<UserResult user={user} onLogout={logout} />} />
-                <Route path="learning" element={<UserLearning user={user} onLogout={logout} />} />
-                <Route path="*" element={<Navigate to="assessment" />} />
-              </Routes>
+              <UserLayout user={user} onLogout={logout}>
+                <Routes>
+                  <Route path="dashboard" element={<UserDashboard />} />
+                  <Route path="tasks"     element={<EmployeeTasksPage />} />
+                  <Route path="schedule"  element={<UserSchedule />} />
+                  <Route path="department-dashboard" element={<DepartmentDashboard />} />
+                  <Route path="department-tasks"     element={<DepartmentTasksPage />} />
+                  <Route path="*"         element={<Navigate to={['Trưởng phòng', 'Phó trưởng phòng', 'Văn thư'].includes(user?.position || '') ? "department-dashboard" : "dashboard"} />} />
+                </Routes>
+              </UserLayout>
             ) : <Navigate to="/login" />
-          } 
+          }
         />
       </Routes>
+
+      {/* Global barrier for employees required to change password */}
+      {user?.role === 'employee' && user?.mustChangePassword && (
+        <ForceChangePasswordModal
+          user={user}
+          onSuccess={(updated) => {
+            setUser(updated);
+            localStorage.setItem('user', JSON.stringify(updated));
+          }}
+          onCancel={logout}
+        />
+      )}
     </Router>
   );
 }

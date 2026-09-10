@@ -1,20 +1,57 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# 🏛️ Hệ Thống KPI Phường Tam Quan — Frontend
 
-# Run and deploy your AI Studio app
+Ứng dụng quản lý KPI (Key Performance Indicators) dành cho cán bộ, công chức cấp phường Tam Quan.
 
-This contains everything you need to run your app locally.
+## 🧱 Công nghệ sử dụng
 
-View your app in AI Studio: https://ai.studio/apps/968fe486-47cd-4c7a-980a-d3a09b783ece
+- **React 18** + **TypeScript**
+- **Vite** (build tool)
+- **React Router DOM** (routing)
+- **Vanilla CSS** (styling)
 
-## Run Locally
+## 📦 Cài đặt & Chạy
 
-**Prerequisites:**  Node.js
+**Yêu cầu:** Node.js >= 18
 
+```bash
+# Cài đặt dependencies
+npm install
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+# Chạy development server
+npm run dev
+```
+
+Mặc định chạy tại: `http://localhost:5173`
+
+## 🔗 Backend API
+
+Backend ASP.NET Core chạy tại: `https://localhost:7293`  
+Vite proxy được cấu hình để chuyển tiếp `/api/*` → backend.
+
+## 🗂️ Cấu trúc thư mục
+
+```
+src/
+├── pages/
+│   ├── LandingPage.tsx       # Trang chào (redirect theo role)
+│   ├── LoginPage.tsx         # Đăng nhập Admin & Cán bộ
+│   ├── AdminDashboard.tsx    # Dashboard quản trị
+│   └── AdminDepartments.tsx  # Quản lý phòng ban & cán bộ
+├── components/               # Shared components (Phase 3+)
+├── api.ts                    # Tất cả API calls
+├── types.ts                  # TypeScript interfaces
+├── App.tsx                   # Router chính
+└── main.tsx
+```
+
+## 🚀 Lộ trình phát triển
+
+| Phase | Nội dung | Trạng thái |
+|---|---|---|
+| Phase 1 | Dọn dẹp, đổi tên | ✅ Hoàn thành |
+| Phase 2 | Domain Entities + DB Migration | 🔲 Chờ |
+| Phase 3 | API module cốt lõi KPI | 🔲 Chờ |
+| Phase 4 | Upload minh chứng | 🔲 Chờ |
+| Phase 5 | Lịch công tác thông minh | 🔲 Chờ |
+| Phase 6 | Dashboard + Báo cáo + Xuất Excel/PDF | 🔲 Chờ |
+| Phase 7 | Tích hợp Zalo OA | 🔲 Chờ |

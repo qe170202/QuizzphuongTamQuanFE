@@ -11,11 +11,13 @@ export default defineConfig({
     },
   },
   server: {
+    port: 5173,
     proxy: {
       '/api': {
         target: 'https://localhost:7293',
         changeOrigin: true,
-        secure: false, // Cho phép self-signed SSL certificate trong môi trường dev
+        secure: false,
+        rewrite: (path) => path,
       },
     },
   },
